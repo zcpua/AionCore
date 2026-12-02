@@ -62,6 +62,8 @@ pub fn shell_routes(state: ShellRouterState) -> Router {
         .route("/api/shell/open-folder-with", post(open_folder_with))
         .route("/api/stt", post(speech_to_text))
         .route("/api/stt/stream", get(speech_to_text_stream))
+        // Alias for yoho sandboxes, whose platform nginx reserves `/ws`/`/api` WebSocket paths.
+        .route("/__yoho_ws/api/stt/stream", get(speech_to_text_stream))
         .with_state(state)
 }
 

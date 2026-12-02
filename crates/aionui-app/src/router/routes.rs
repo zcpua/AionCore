@@ -363,7 +363,12 @@ pub fn create_router_with_all_state(services: &AppServices, states: ModuleStates
 
     // WebSocket upgrade route — exempt from CSRF (no cookie-based
     // double-submit) but still gets security response headers.
-    let ws_routes = Router::new().route("/ws", get(ws_upgrade_handler)).with_state(ws_state);
+    // `/__yoho_ws` is an alias for `/ws`: the sandbox platform's nginx hands `/ws`
+    // to VNC, so yoho rewrites the browser's `/ws` to this path to reach aion.
+    let ws_routes = Router::new()
+        .route("/ws", get(ws_upgrade_handler))
+        .route("/__yoho_ws", get(ws_upgrade_handler))
+        .with_state(ws_state);
     let runtime_team_tools = runtime_team_tools_routes(RuntimeTeamToolsState {
         team_service: states.team.service.clone(),
         runtime_token_service: services.runtime_token_service.clone(),
